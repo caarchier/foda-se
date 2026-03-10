@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LifeRPG — Evolua sua Vida</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              bgdark: '#0a0f1e', rpanel: '#111827', neon: '#38bdf8',
+              rglow: '#0ea5e9', tmain: '#e2e8f0', tmuted: '#94a3b8', rgold: '#f59e0b',
+            },
+            fontFamily: { display: ['"Orbitron"','monospace'], body: ['"Rajdhani"','sans-serif'] },
+          },
+        },
+      }
+    </script>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      :root {
+        --bg:     #0a0f1e;
+        --panel:  #111827;
+        --panel2: #1a2744;
+        --neon:   #38bdf8;
+        --glow:   #0ea5e9;
+        --gold:   #f59e0b;
+        --main:   #e2e8f0;
+        --muted:  #94a3b8;
+        --green:  #4ade80;
+        --red:    #ef4444;
+        --purple: #a855f7;
+        --orange: #fb923c;
+      }
+      html { scroll-behavior: smooth; }
+      body { background: var(--bg); color: var(--main); font-family: 'Rajdhani', sans-serif; overflow-x: hidden; min-height: 100vh; }
+      body::before {
+        content: '';
+        position: fixed; inset: 0; pointer-events: none; z-index: 0;
+        background:
+          radial-gradient(ellipse 80% 40% at 50% 0%, rgba(56,189,248,0.06) 0%, transparent 60%),
+          radial-gradient(ellipse 40% 30% at 0% 60%,  rgba(168,85,247,0.04) 0%, transparent 50%),
+          radial-gradient(ellipse 40% 30% at 100% 40%,rgba(245,158,11,0.03)  0%, transparent 50%);
+      }
+      #root { position: relative; z-index: 1; }
+
+      ::-webkit-scrollbar { width: 4px; }
+      ::-webkit-scrollbar-track { background: var(--bg); }
+      ::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.25); border-radius: 2px; }
+
+      /* ===== PANELS ===== */
+      .rpanel {
+        background: var(--panel);
+        border: 1px solid rgba(56,189,248,0.15);
+        border-radius: 14px; padding: 16px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03);
+      }
+      .rpanel-glow {
+        background: var(--panel);
+        border: 1px solid rgba(56,189,248,0.3);
+        border-radius: 14px; padding: 16px;
+        box-shadow: 0 0 20px rgba(56,189,248,0.1), 0 4px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+      }
+      .rpanel-solid {
+        background: rgba(17,24,39,0.95);
+        border: 1px solid rgba(56,189,248,0.2);
+        border-radius: 14px; padding: 16px;
+        backdrop-filter: blur(12px);
+      }
+
+      /* ===== CITY CARDS ===== */
+      .city-card {
+        background: linear-gradient(135deg, var(--panel) 0%, rgba(10,15,30,0.8) 100%);
+        border-radius: 14px; padding: 14px 12px;
+        border: 1px solid rgba(255,255,255,0.06);
+        cursor: pointer;
+        transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.22s ease, border-color 0.2s;
+        will-change: transform;
+        position: relative; overflow: hidden;
+      }
+      .city-card::before {
+        content: ''; position: absolute; inset: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+        border-radius: inherit; pointer-events: none;
+      }
+      .city-card:hover { transform: translateY(-4px) scale(1.02); }
+      .city-card:active { transform: translateY(-1px) scale(0.99); }
+      .city-card.pulse-boss { animation: pulseBoss 1.8s ease-in-out infinite; }
+      .city-card.pulse-event { animation: pulseEvent 2.5s ease-in-out infinite; }
+
+      /* ===== BUTTONS ===== */
+      .rbtn {
+        background: rgba(56,189,248,0.1); border: 1px solid #38bdf8; color: #38bdf8;
+        font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+        padding: 8px 16px; border-radius: 8px; cursor: pointer;
+        letter-spacing: 0.1em; text-transform: uppercase; transition: all 0.2s;
+        position: relative; overflow: hidden;
+      }
+      .rbtn::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(56,189,248,0.15), transparent 70%); opacity: 0; transition: opacity 0.2s; }
+      .rbtn:hover { background: rgba(56,189,248,0.2); box-shadow: 0 0 16px rgba(56,189,248,0.4); }
+      .rbtn:hover::after { opacity: 1; }
+      .rbtn:active { transform: scale(0.96); }
+      .rbtn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+      .rbtn-gold {
+        background: rgba(245,158,11,0.1); border: 1px solid #f59e0b; color: #f59e0b;
+        font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+        padding: 8px 16px; border-radius: 8px; cursor: pointer; text-transform: uppercase; transition: all 0.2s;
+      }
+      .rbtn-gold:hover { background: rgba(245,158,11,0.2); box-shadow: 0 0 14px rgba(245,158,11,0.4); }
+      .rbtn-gold:active { transform: scale(0.96); }
+      .rbtn-gold:disabled { opacity: 0.35; cursor: not-allowed; }
+
+      .rbtn-danger {
+        background: rgba(127,29,29,0.2); border: 1px solid rgba(239,68,68,0.5); color: #f87171;
+        font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+        padding: 8px 16px; border-radius: 8px; cursor: pointer; text-transform: uppercase; transition: all 0.2s;
+      }
+      .rbtn-danger:hover { background: rgba(127,29,29,0.4); }
+
+      .rbtn-ghost {
+        color: var(--muted); cursor: pointer; padding: 6px 12px; border-radius: 8px;
+        background: transparent; border: none; transition: all 0.2s;
+        font-family: 'Rajdhani', sans-serif; font-size: 14px;
+      }
+      .rbtn-ghost:hover { color: var(--neon); background: rgba(56,189,248,0.08); }
+
+      /* ===== INPUT ===== */
+      .rinput {
+        width: 100%; background: rgba(10,15,30,0.8);
+        border: 1px solid rgba(56,189,248,0.25); border-radius: 9px;
+        padding: 9px 13px; color: var(--main);
+        font-family: 'Rajdhani', sans-serif; font-size: 15px; outline: none; transition: all 0.2s;
+      }
+      .rinput::placeholder { color: rgba(148,163,184,0.4); }
+      .rinput:focus { border-color: var(--neon); box-shadow: 0 0 12px rgba(56,189,248,0.3); }
+
+      /* ===== XP BAR ===== */
+      .xp-track {
+        width: 100%; background: rgba(10,15,30,0.8); border-radius: 999px;
+        height: 10px; overflow: hidden; border: 1px solid rgba(56,189,248,0.15);
+      }
+      .xp-fill {
+        height: 100%; background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 60%, #7dd3fc 100%);
+        border-radius: 999px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+        box-shadow: 0 0 8px rgba(56,189,248,0.7), 0 0 20px rgba(56,189,248,0.3);
+        position: relative; overflow: hidden;
+      }
+      .xp-fill::after {
+        content: ''; position: absolute; top: 0; left: -60px; width: 40px; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+        animation: shimmer 2.5s ease-in-out infinite;
+      }
+
+      /* ===== ENERGY BAR ===== */
+      .energy-track {
+        width: 100%; background: rgba(10,15,30,0.8); border-radius: 999px;
+        height: 7px; overflow: hidden; border: 1px solid rgba(245,158,11,0.15);
+      }
+      .energy-fill {
+        height: 100%;
+        border-radius: 999px; transition: width 0.6s ease;
+        position: relative; overflow: hidden;
+      }
+
+      /* ===== NAV ===== */
+      .rnav-item {
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        padding: 7px 10px; border-radius: 12px; cursor: pointer;
+        color: var(--muted); background: transparent; border: none; transition: all 0.2s;
+        position: relative;
+      }
+      .rnav-item:hover { color: var(--neon); background: rgba(56,189,248,0.08); }
+      .rnav-item.active { color: var(--neon); background: rgba(56,189,248,0.12); }
+      .rnav-item.active::after {
+        content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+        width: 18px; height: 2px; background: var(--neon); border-radius: 999px;
+        box-shadow: 0 0 6px var(--neon);
+      }
+      .nav-badge {
+        position: absolute; top: 4px; right: 4px; width: 8px; height: 8px;
+        background: #ef4444; border-radius: 50%; border: 1px solid var(--bg);
+        animation: badgePulse 1.5s ease-in-out infinite;
+      }
+
+      /* ===== TEXT EFFECTS ===== */
+      .tglow { text-shadow: 0 0 12px var(--neon), 0 0 24px rgba(56,189,248,0.3); }
+      .tglow-gold { text-shadow: 0 0 10px var(--gold), 0 0 20px rgba(245,158,11,0.3); }
+      .tglow-red { text-shadow: 0 0 10px #ef4444, 0 0 20px rgba(239,68,68,0.3); }
+
+      /* ===== HOVER CARDS ===== */
+      .rcard { transition: border-color 0.2s, box-shadow 0.2s; }
+      .rcard:hover { border-color: rgba(56,189,248,0.45) !important; box-shadow: 0 0 14px rgba(56,189,248,0.2); }
+
+      /* ===== ACHIEVEMENT POPUP ===== */
+      .achievement-popup {
+        position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+        z-index: 100; min-width: 260px; max-width: 320px;
+        background: linear-gradient(135deg, rgba(17,24,39,0.98), rgba(26,39,68,0.98));
+        border: 1px solid rgba(245,158,11,0.6); border-radius: 14px; padding: 14px 16px;
+        box-shadow: 0 0 30px rgba(245,158,11,0.3), 0 8px 32px rgba(0,0,0,0.6);
+        animation: achieveIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      }
+
+      /* ===== WORLD MESSAGE ===== */
+      .world-message {
+        background: linear-gradient(90deg, rgba(168,85,247,0.1), rgba(56,189,248,0.08));
+        border: 1px solid rgba(168,85,247,0.25); border-radius: 10px; padding: 10px 14px;
+        font-size: 12px; color: #c4b5fd; font-family: 'Rajdhani', sans-serif;
+        font-style: italic; animation: fadeInUp 0.4s ease;
+      }
+
+      /* ===== XP FLOAT ===== */
+      .xp-float {
+        position: fixed; pointer-events: none; z-index: 200;
+        font-family: 'Orbitron', monospace; font-weight: 900; font-size: 16px;
+        color: #38bdf8; text-shadow: 0 0 10px #38bdf8;
+        animation: xpFloat 1.5s ease-out forwards;
+      }
+
+      /* ===== ANIMAÇÕES ===== */
+      @keyframes fadeInUp   { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+      @keyframes slideRight { from { transform:translateX(80px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+      @keyframes floatAnim  { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-7px);} }
+      @keyframes swordSwing { 0%,100%{transform:rotate(-12deg);} 50%{transform:rotate(12deg);} }
+      @keyframes bicepFlex  { 0%,100%{transform:scale(1);} 50%{transform:scale(1.18);} }
+      @keyframes glowPulse  { 0%,100%{box-shadow:0 0 8px var(--neon);} 50%{box-shadow:0 0 24px var(--neon),0 0 48px rgba(56,189,248,0.3);} }
+      @keyframes pulseBoss  { 0%,100%{box-shadow:0 0 0 rgba(239,68,68,0);} 50%{box-shadow:0 0 18px rgba(239,68,68,0.4),0 0 30px rgba(239,68,68,0.15);} }
+      @keyframes pulseEvent { 0%,100%{box-shadow:0 0 0 rgba(168,85,247,0);} 50%{box-shadow:0 0 14px rgba(168,85,247,0.35);} }
+      @keyframes shimmer    { 0%{left:-60px;} 100%{left:110%;} }
+      @keyframes achieveIn  { from{opacity:0;transform:translateX(-50%) scale(0.7);} to{opacity:1;transform:translateX(-50%) scale(1);} }
+      @keyframes badgePulse { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.3);opacity:0.8;} }
+      @keyframes xpFloat    { 0%{opacity:1;transform:translateY(0);} 100%{opacity:0;transform:translateY(-60px);} }
+      @keyframes revealArea { from{filter:grayscale(1) blur(3px);opacity:0;} to{filter:none;opacity:1;} }
+      @keyframes spinIn     { from{transform:rotate(-180deg) scale(0);opacity:0;} to{transform:rotate(0) scale(1);opacity:1;} }
+      @keyframes particle   { 0%{transform:translateY(100vh);opacity:0;} 10%{opacity:0.5;} 90%{opacity:0.5;} 100%{transform:translateY(-20px);opacity:0;} }
+      @keyframes fireShake  { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-2px);} 75%{transform:translateX(2px);} }
+
+      .fade-in  { animation: fadeInUp 0.3s ease-out; }
+      .float    { animation: floatAnim 3s ease-in-out infinite; }
+      .sword-swing { animation: swordSwing 1.5s ease-in-out infinite; display:inline-block; transform-origin:bottom; }
+      .bicep-flex  { animation: bicepFlex 1s ease-in-out infinite; display:inline-block; }
+      .glow-pulse  { animation: glowPulse 2s ease-in-out infinite; }
+      .notif-in    { animation: slideRight 0.3s ease-out; }
+      .reveal-area { animation: revealArea 0.7s ease-out; }
+      .spin-in     { animation: spinIn 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+
+      /* Streak fire effect */
+      .streak-fire { animation: fireShake 0.5s ease-in-out infinite; display:inline-block; }
+
+      /* Particles bg */
+      .particle { position:absolute; width:2px; height:2px; background:var(--neon); border-radius:50%; animation:particle linear infinite; opacity:0; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
